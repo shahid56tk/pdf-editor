@@ -1,0 +1,16 @@
+{
+  "name": "PDF Editor",
+  "short_name": "PDF Editor",
+  "description": "A production-quality PDF editor that runs entirely in your browser",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#080d1a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
