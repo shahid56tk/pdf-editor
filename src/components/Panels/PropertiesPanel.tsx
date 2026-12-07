@@ -1,5 +1,4 @@
-import { useToolStore, type ActiveObjectProps } from '@/store/toolStore'
-import type { ShapeType } from '@/store/toolStore'
+import { useToolStore, type ActiveObjectProps, type ShapeType } from '@/store/toolStore'
 
 const FONTS = [
   'Inter, Helvetica, sans-serif',
@@ -45,6 +44,7 @@ export default function PropertiesPanel() {
     'pointer':      <PointerProperties activeProps={activeObjectProps} onApply={apply} />,
     'edit-text':    <EditTextInfo />,
     'add-text':     <TextProperties onApply={apply} activeProps={activeObjectProps} />,
+    'whiteout':     <WhiteoutProperties />,
     'shapes':       <ShapeProperties />,
     'drawing':      <DrawingProperties />,
     'highlight':    <HighlightProperties />,
@@ -178,6 +178,16 @@ function PointerProperties({ activeProps, onApply }: { activeProps: ActiveObject
           </>
         )}
 
+        {/* Whiteout object fill */}
+        {activeProps.type === 'whiteout' && (
+          <Row label="Fill Color">
+            <input type="color"
+              value={activeProps.fill ?? '#ffffff'}
+              onChange={(e) => onApply({ fill: e.target.value })}
+              className="h-8 w-10 rounded border border-white/10 bg-transparent cursor-pointer p-0.5" />
+          </Row>
+        )}
+
         {/* Shape/rect/ellipse/line/arrow/path */}
         {['rect', 'ellipse', 'line', 'arrow', 'path'].includes(activeProps.type ?? '') && (
           <>
@@ -283,6 +293,66 @@ function TextProperties({ onApply, activeProps }: { onApply: (p: ActiveObjectPro
             <ToggleBtn active={textUnderline} onClick={handleUnderline}>U</ToggleBtn>
           </div>
         </Row>
+      </div>
+    </div>
+  )
+}
+
+// ─── Whiteout ─────────────────────────────────────────────────────────────────
+function WhiteoutProperties() {
+  const {
+    whiteoutColor, setWhiteoutColor,
+    whiteoutAutoText, setWhiteoutAutoText,
+    setActiveTool,
+  } = useToolStore()
+  const presets = ['#ffffff', '#f8fafc', '#fefce8', '#f1f5f9', '#e5e7eb']
+
+  return (
+    <div>
+      <div className="panel-section">
+        <div className="panel-label">Whiteout</div>
+        <p className="text-xs text-slate-400 leading-relaxed mb-3">
+          Drag over existing text or graphics to cover them, then add new text on top.
+        </p>
+
+        <Row label="Cover Color">
+          <div className="flex gap-1.5 flex-wrap mb-2">
+            {presets.map((c) => (
+              <button
+                key={c}
+                onClick={() => setWhiteoutColor(c)}
+                className={`w-6 h-6 rounded-full border-2 transition-all ${
+                  whiteoutColor.toLowerCase() === c ? 'border-navy-400 scale-110' : 'border-white/20'
+                }`}
+                style={{ background: c }}
+                title={c}
+              />
+            ))}
+          </div>
+          <input
+            type="color"
+            value={whiteoutColor}
+            onChange={(e) => setWhiteoutColor(e.target.value)}
+            className="h-8 w-10 rounded border border-white/10 bg-transparent cursor-pointer p-0.5"
+          />
+        </Row>
+
+        <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer mt-3 select-none">
+          <input
+            type="checkbox"
+            checked={whiteoutAutoText}
+            onChange={(e) => setWhiteoutAutoText(e.target.checked)}
+            className="accent-navy-500 rounded"
+          />
+          <span>Auto-add text box after whiteout</span>
+        </label>
+
+        <button
+          onClick={() => setActiveTool('add-text')}
+          className="btn-primary text-xs py-1.5 px-3 w-full justify-center mt-3"
+        >
+          Add New Text (T)
+        </button>
       </div>
     </div>
   )
@@ -453,7 +523,7 @@ function EraserProperties() {
   return (
     <div className="panel-section">
       <div className="panel-label">Eraser</div>
-      <p className="text-xs text-slate-500">Click any annotation to remove it.</p>
+      <p className="text-xs text-slate-500">Click or drag across any annotation to remove it.</p>
     </div>
   )
 }

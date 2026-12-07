@@ -4,6 +4,7 @@ export type ToolId =
   | 'pointer'
   | 'edit-text'
   | 'add-text'
+  | 'whiteout'
   | 'redact'
   | 'highlight'
   | 'underline'
@@ -93,15 +94,19 @@ export interface ToolState {
   setDrawingWidth: (v: number) => void
   setDrawingOpacity: (v: number) => void
 
-  // Annotation colors (highlight/underline/strikeout)
+  // Annotation colors (highlight/underline/strikeout/whiteout)
   highlightColor: string
   highlightOpacity: number
   underlineColor: string
   strikeoutColor: string
+  whiteoutColor: string
+  whiteoutAutoText: boolean
   setHighlightColor: (v: string) => void
   setHighlightOpacity: (v: number) => void
   setUnderlineColor: (v: string) => void
   setStrikeoutColor: (v: string) => void
+  setWhiteoutColor: (v: string) => void
+  setWhiteoutAutoText: (v: boolean) => void
 
   // Active object props (read from selected canvas object)
   activeObjectProps: ActiveObjectProps | null
@@ -158,10 +163,14 @@ export const useToolStore = create<ToolState>()((set) => ({
   highlightOpacity: 0.45,
   underlineColor: '#1e40af',
   strikeoutColor: '#ef4444',
+  whiteoutColor: '#ffffff',
+  whiteoutAutoText: false,
   setHighlightColor: (v) => set({ highlightColor: v }),
   setHighlightOpacity: (v) => set({ highlightOpacity: v }),
   setUnderlineColor: (v) => set({ underlineColor: v }),
   setStrikeoutColor: (v) => set({ strikeoutColor: v }),
+  setWhiteoutColor: (v) => set({ whiteoutColor: v }),
+  setWhiteoutAutoText: (v) => set({ whiteoutAutoText: v }),
 
   activeObjectProps: null,
   setActiveObjectProps: (p) => set({ activeObjectProps: p }),

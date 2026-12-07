@@ -87,7 +87,7 @@ export default function App() {
       if (!ctrl && !e.altKey && !e.shiftKey && !isUiInput && !isFabricTextarea) {
         const key = e.key.toLowerCase()
         const shortcuts: Record<string, typeof activeTool> = {
-          'v': 'pointer', 'e': 'edit-text', 't': 'add-text', 'r': 'redact',
+          'v': 'pointer', 'e': 'edit-text', 't': 'add-text', 'w': 'whiteout', 'r': 'redact',
           'h': 'highlight', 'u': 'underline', 's': 'strikeout', 'm': 'stamp',
           'i': 'add-image', 'o': 'shapes', 'd': 'drawing', 'x': 'eraser',
           'c': 'spell-checker', 'f': 'find-replace'

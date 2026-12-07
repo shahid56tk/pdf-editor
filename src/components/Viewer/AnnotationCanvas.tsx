@@ -31,7 +31,7 @@ interface AnnotationCanvasProps {
 
 type DrawingShape =
   | 'rect' | 'ellipse' | 'line' | 'arrow'
-  | 'highlight' | 'underline' | 'strikeout' | 'redact'
+  | 'highlight' | 'underline' | 'strikeout' | 'redact' | 'whiteout'
   | null
 
 type CustomFabricObject = FabricObject & {
@@ -448,6 +448,7 @@ export default function AnnotationCanvas({
       case 'underline':
       case 'strikeout':
       case 'redact':
+      case 'whiteout':
       case 'stamp':
         fc.defaultCursor = 'crosshair'
         break
@@ -636,6 +637,9 @@ export default function AnnotationCanvas({
         break
       case 'redact':
         drawingRef.current = { isDown: true, startX: ptr.x, startY: ptr.y, shape: 'redact', obj: null }
+        break
+      case 'whiteout':
+        drawingRef.current = { isDown: true, startX: ptr.x, startY: ptr.y, shape: 'whiteout', obj: null }
         break
 
       /* ── eraser (click or drag) ── */
@@ -901,6 +905,18 @@ export default function AnnotationCanvas({
         evented: false,
       }) as CustomFabricObject
       newObj.customType = 'redact'
+    } else if (shape === 'whiteout') {
+      newObj = new Rect({
+        left,
+        top,
+        width: w,
+        height: h,
+        fill: st.whiteoutColor,
+        strokeWidth: 0,
+        selectable: false,
+        evented: false,
+      }) as CustomFabricObject
+      newObj.customType = 'whiteout'
     }
 
     if (newObj) {
@@ -983,6 +999,59 @@ export default function AnnotationCanvas({
     const placed = obj as CustomFabricObject
     const type = placed.customType ?? shape
     stamp(placed, type)
+
+    const st = useToolStore.getState()
+    if (type === 'whiteout' && st.whiteoutAutoText) {
+      const boxLeft = (placed.left ?? 0) + 3
+      const boxTop = (placed.top ?? 0) + 2
+      const boxHeight = (placed.height ?? 20) * (placed.scaleY ?? 1)
+      const text = new IText('Type here', {
+        left: boxLeft,
+        top: boxTop,
+        fontSize: Math.min(st.textFontSize, Math.max(10, Math.round(boxHeight * 0.72))),
+        fill: st.textColor,
+        fontFamily: st.textFontFamily,
+        fontWeight: st.textBold ? 'bold' : 'normal',
+        fontStyle: st.textItalic ? 'italic' : 'normal',
+        underline: st.textUnderline,
+        editable: true,
+        selectable: true,
+        evented: true,
+      }) as CustomFabricObject
+      text.customType = 'i-text'
+      fc.add(text)
+      stamp(text, 'i-text')
+      fc.setActiveObject(text)
+      syncSelectionProps(fc, [text])
+      setActiveTool('pointer')
+      setTimeout(() => {
+        (text as IText).enterEditing()
+        ;(text as IText).selectAll()
+        fc.renderAll()
+      }, 20)
+
+      push({
+        id: crypto.randomUUID(),
+        description: 'Whiteout and add text',
+        undo: () => {
+          fc.remove(text)
+          fc.remove(placed)
+          unstamp(text)
+          unstamp(placed)
+          fc.discardActiveObject()
+          fc.renderAll()
+        },
+        redo: () => {
+          fc.add(placed)
+          fc.add(text)
+          stamp(placed, type)
+          stamp(text, 'i-text')
+          fc.renderAll()
+        },
+      })
+      return
+    }
+
     setActiveTool('pointer')
     fc.setActiveObject(placed)
 
@@ -1001,7 +1070,7 @@ export default function AnnotationCanvas({
         fc.renderAll()
       },
     })
-  }, [push, stamp, unstamp, setActiveTool])
+  }, [push, stamp, unstamp, setActiveTool, syncSelectionProps])
 
   /* ── PATH CREATED (freehand) ─────────────────────────────── */
   const onPathCreated = useCallback((e: { path: FabricObject }) => {

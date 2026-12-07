@@ -93,6 +93,12 @@ describe('exportAnnotatedPdf', () => {
             },
           },
           {
+            id: 'whiteout-1',
+            type: 'whiteout',
+            pageNumber: 1,
+            fabricJSON: { customType: 'whiteout', left: 40, top: 380, width: 200, height: 30, fill: '#ffffff', strokeWidth: 0 },
+          },
+          {
             id: 'stamp-1',
             type: 'stamp',
             pageNumber: 1,

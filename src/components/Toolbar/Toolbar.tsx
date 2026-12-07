@@ -1,7 +1,7 @@
 import {
   MousePointer2, Type, ALargeSmall, Square, Highlighter,
   Underline, Strikethrough, Stamp, Image, Pentagon,
-  PenLine, Eraser, SpellCheck2, Search
+  PenLine, Eraser, SpellCheck2, Search, PaintBucket
 } from 'lucide-react'
 import { useToolStore, type ToolId } from '@/store/toolStore'
 import type { LucideIcon } from 'lucide-react'
@@ -18,6 +18,7 @@ const TOOLS: ToolDef[] = [
   { id: 'pointer',       label: 'Pointer',      icon: MousePointer2,  shortcut: 'V', description: 'Select, move, resize, rotate objects' },
   { id: 'edit-text',    label: 'Edit Text',     icon: Type,            shortcut: 'E', description: 'Edit existing PDF text' },
   { id: 'add-text',     label: 'Add Text',      icon: ALargeSmall,     shortcut: 'T', description: 'Add a new text box' },
+  { id: 'whiteout',     label: 'Whiteout',      icon: PaintBucket,     shortcut: 'W', description: 'Cover existing text with whiteout' },
   { id: 'redact',       label: 'Redact',        icon: Square,          shortcut: 'R', description: 'Permanently redact content' },
   { id: 'highlight',    label: 'Highlight',     icon: Highlighter,     shortcut: 'H', description: 'Highlight selected text' },
   { id: 'underline',    label: 'Underline',     icon: Underline,       shortcut: 'U', description: 'Underline selected text' },

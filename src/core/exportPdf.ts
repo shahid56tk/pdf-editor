@@ -335,7 +335,7 @@ export async function exportAnnotatedPdf(
       const angle = Number(j.angle ?? 0)
       const opacity = Number(j.opacity ?? 1)
 
-      if (cType === 'text-cover' || cType === 'highlight' || cType === 'rect') {
+      if (cType === 'text-cover' || cType === 'whiteout' || cType === 'highlight' || cType === 'rect') {
         const w = width * scaleX
         const h = height * scaleY
         const rect = screenRectToPdf({ x: left, y: top, width: w, height: h }, effectiveTransform)
